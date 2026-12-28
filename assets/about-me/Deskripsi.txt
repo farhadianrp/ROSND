@@ -1,0 +1,9 @@
+(subheadline) About me
+
+(headline) I turn ideas into meaningful visual experiences.
+
+(p1) I'm Farhadian Rosandi, a graphic designer with 8 years of experience in visual communication, branding, and creative design. Having worked across various industries, I bring together creativity, strategic thinking, and attention to detail to create visuals that are not only visually engaging but also serve a clear purpose.
+
+(p2) From brand identities and social media visuals to packaging and e-commerce banner, I enjoy exploring how thoughtful design can shape perceptions, communicate ideas, and build lasting connections.
+
+For me, great design isn't just about how things look, but how well they communicate.
