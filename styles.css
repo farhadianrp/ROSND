@@ -134,7 +134,6 @@ button:focus-visible,
   z-index: 1000;
   pointer-events: none;
   padding-inline: 18px;
-  transform: translateZ(0);
   transition: top 220ms ease-out;
 }
 
@@ -3022,8 +3021,8 @@ button:focus-visible,
   .hero-title .role-rotator { display: block; min-height: 2.4em; min-height: 2lh; }
   .site-header, .site-header.is-scrolled { top: 14px; }
   .site-header .navbar, .site-header.is-scrolled .navbar { width: 100%; height: 58px; padding: 0 8px 0 18px; position: relative; z-index: 2; }
-  .mobile-drawer, .mobile-drawer.is-open { display: flex; position: fixed; inset: 0; z-index: 1; width: auto; max-width: none; margin: 0; padding: 100px 28px 40px; border: 0; border-radius: 0; flex-direction: column; justify-content: center; text-align: center; background: rgba(255,255,255,.84); -webkit-backdrop-filter: blur(26px); backdrop-filter: blur(26px); overflow-y: auto; opacity: 0; visibility: hidden; transition: opacity 400ms ease, visibility 400ms; }
-  .mobile-drawer.is-open { opacity: 1; visibility: visible; }
+  .mobile-drawer, .mobile-drawer.is-open { display: flex; position: fixed; inset: 0; z-index: 1; width: 100%; height: 100vh; height: 100dvh; max-width: none; margin: 0; padding: 100px 28px 40px; border: 0; border-radius: 0; flex-direction: column; justify-content: center; text-align: center; background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(26px); backdrop-filter: blur(26px); overflow-y: auto; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 400ms ease, visibility 400ms; }
+  .mobile-drawer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
   .mobile-drawer .mobile-nav-list { align-items: center; gap: 14px; }
   .mobile-drawer .mobile-nav-link { font-size: 26px; }
   body:has(.mobile-drawer.is-open) { overflow: hidden; }

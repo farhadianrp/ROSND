@@ -469,8 +469,9 @@
     }
 
     if (toggle && drawer) {
-      toggle.addEventListener('click', function () {
+      toggle.addEventListener('click', function (e) {
         setDrawerOpen(!drawer.classList.contains('is-open'));
+        if (e.detail > 0) toggle.blur();
       });
       mobileLinks.forEach(function (link) {
         link.addEventListener('click', function () { setDrawerOpen(false); });
