@@ -33,6 +33,7 @@
     batchSize: 12,
     lightboxIndex: 0,
     lastFocusedEl: null,
+    openedViaKeyboard: false,
     toastTimer: null,
     logoResizeHandler: null,
     modalLogoResizeHandler: null,
@@ -74,6 +75,67 @@
     state.toastTimer = setTimeout(function () {
       toast.hidden = true;
     }, 2600);
+  }
+
+  var activeScrollRaf = 0;
+
+  function smoothScrollToY(targetY) {
+    if (activeScrollRaf) {
+      cancelAnimationFrame(activeScrollRaf);
+      activeScrollRaf = 0;
+    }
+    var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    var endY = Math.max(0, Math.min(maxY, Math.round(targetY)));
+    if (prefersReducedMotion) {
+      window.scrollTo(0, endY);
+      return;
+    }
+    var startY = window.scrollY || window.pageYOffset || 0;
+    var delta = endY - startY;
+    if (Math.abs(delta) < 2) {
+      window.scrollTo(0, endY);
+      return;
+    }
+    var duration = Math.min(720, Math.max(340, Math.abs(delta) * 0.42));
+    var startTime = null;
+
+    function cancelOnInput() {
+      if (activeScrollRaf) {
+        cancelAnimationFrame(activeScrollRaf);
+        activeScrollRaf = 0;
+      }
+      cleanupCancel();
+    }
+    function cleanupCancel() {
+      window.removeEventListener('wheel', cancelOnInput);
+      window.removeEventListener('touchstart', cancelOnInput);
+      window.removeEventListener('keydown', cancelOnInput);
+    }
+
+    window.addEventListener('wheel', cancelOnInput, { passive: true, once: true });
+    window.addEventListener('touchstart', cancelOnInput, { passive: true, once: true });
+    window.addEventListener('keydown', cancelOnInput, { passive: true, once: true });
+
+    function step(ts) {
+      if (startTime === null) startTime = ts;
+      var t = Math.min(1, (ts - startTime) / duration);
+      var eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      window.scrollTo(0, startY + delta * eased);
+      if (t < 1) {
+        activeScrollRaf = requestAnimationFrame(step);
+      } else {
+        activeScrollRaf = 0;
+        cleanupCancel();
+      }
+    }
+    activeScrollRaf = requestAnimationFrame(step);
+  }
+
+  function smoothScrollToElement(el) {
+    if (!el) return;
+    var offset = 96;
+    var top = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - offset;
+    smoothScrollToY(top);
   }
 
   // Equal visual area scaler: r = natW / natH, w = sqrt(A*r), h = sqrt(A/r), clamped proportionally
@@ -149,13 +211,19 @@
     var backTopBtn = $('btn-back-top');
     if (backTopBtn) {
       backTopBtn.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        smoothScrollToY(0);
       });
+      var fabRaf = false;
       var toggleFab = function () {
-        backTopBtn.classList.toggle('is-visible', window.scrollY > 360);
+        if (fabRaf) return;
+        fabRaf = true;
+        requestAnimationFrame(function () {
+          backTopBtn.classList.toggle('is-visible', window.scrollY > 360);
+          fabRaf = false;
+        });
       };
       window.addEventListener('scroll', toggleFab, { passive: true });
-      toggleFab();
+      backTopBtn.classList.toggle('is-visible', window.scrollY > 360);
     }
 
     var heroPortraitSrc = config.portraitUrl ? normalizeDriveUrl(config.portraitUrl) : '';
@@ -173,6 +241,7 @@
         hImg.width = 1069;
         hImg.height = 1600;
         hImg.fetchPriority = 'high';
+        hImg.decoding = 'async';
         hImg.draggable = false;
         heroPortrait.appendChild(hImg);
       }
@@ -187,6 +256,7 @@
         pImg.alt = config.ownerName || 'Farhadian Rosandi';
         pImg.width = 2552;
         pImg.height = 2552;
+        pImg.decoding = 'async';
         pImg.draggable = false;
         profilePhoto.appendChild(pImg);
       }
@@ -378,12 +448,17 @@
     var drawer = $('mobile-drawer');
     var mobileLinks = document.querySelectorAll('.mobile-nav-link, .mobile-nav-cta');
 
+    var navRaf = false;
     function updateNavScroll() {
-      if (!header) return;
-      header.classList.toggle('is-scrolled', window.scrollY > 36);
+      if (!header || navRaf) return;
+      navRaf = true;
+      requestAnimationFrame(function () {
+        header.classList.toggle('is-scrolled', window.scrollY > 36);
+        navRaf = false;
+      });
     }
     window.addEventListener('scroll', updateNavScroll, { passive: true });
-    updateNavScroll();
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 36);
 
     function setDrawerOpen(open) {
       if (!toggle || !drawer) return;
@@ -557,7 +632,7 @@
 
     var baseItems = [];
     if (Array.isArray(customMarquee) && customMarquee.length) {
-      baseItems = customMarquee.slice(0, 8).map(function (m) {
+      baseItems = customMarquee.map(function (m) {
         var foundWork = works.find(function (w) { return w.id === m.workId; }) || works[0];
         return { work: foundWork, image: normalizeDriveUrl(m.image), alt: m.alt || 'Featured artwork' };
       });
@@ -624,10 +699,7 @@
           btn.addEventListener('click', function () {
             var worksSec = $('works');
             if (worksSec) {
-              worksSec.scrollIntoView({
-                behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                block: 'start'
-              });
+              smoothScrollToElement(worksSec);
               if (typeof window.__revealSectionNow === 'function') {
                 window.__revealSectionNow(worksSec);
               }
@@ -1229,8 +1301,8 @@
       card.appendChild(thumbBox);
       card.appendChild(metaRow);
 
-      card.addEventListener('click', function () {
-        openProjectModal(work, card);
+      card.addEventListener('click', function (e) {
+        openProjectModal(work, card, e.detail === 0);
       });
 
       grid.appendChild(card);
@@ -1256,7 +1328,7 @@
           state.worksPage -= 1;
           renderWorksGrid(works);
           var target = $('works');
-          if (target) target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+          if (target) smoothScrollToElement(target);
         });
         pagEl.appendChild(prevBtn);
 
@@ -1272,7 +1344,7 @@
               state.worksPage = pageNum;
               renderWorksGrid(works);
               var target = $('works');
-              if (target) target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+              if (target) smoothScrollToElement(target);
             });
             pagEl.appendChild(numBtn);
           })(p);
@@ -1290,7 +1362,7 @@
           state.worksPage += 1;
           renderWorksGrid(works);
           var target = $('works');
-          if (target) target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+          if (target) smoothScrollToElement(target);
         });
         pagEl.appendChild(nextBtn);
       }
@@ -1304,7 +1376,7 @@
   // ==========================================================================
   // 6. Project Pop-up Modal (3 columns: Logo A=14000 | Desc | Role & Tools)
   // ==========================================================================
-  function openProjectModal(work, triggerEl) {
+  function openProjectModal(work, triggerEl, fromKeyboard) {
     var modal = $('project-modal');
     if (!modal) return;
 
@@ -1315,6 +1387,7 @@
     state.batchSize = cols * rows;
     state.visibleCount = state.batchSize;
     state.lastFocusedEl = triggerEl || document.activeElement;
+    state.openedViaKeyboard = Boolean(fromKeyboard);
 
     var logoWrap = $('modal-brand-logo');
     var logoImg = $('modal-brand-logo-img');
@@ -1379,9 +1452,12 @@
       window.removeEventListener('resize', state.modalLogoResizeHandler);
       state.modalLogoResizeHandler = null;
     }
-    if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
+    if (state.openedViaKeyboard && state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
       state.lastFocusedEl.focus();
+    } else if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
     }
+    state.openedViaKeyboard = false;
   }
 
   function renderModalDesigns(reset) {
@@ -1603,19 +1679,20 @@
     var items = document.querySelectorAll('.timeline-item');
 
     if (prefersReducedMotion) {
-      if (progress) progress.style.height = '100%';
+      if (progress) progress.style.transform = 'scaleY(1)';
       items.forEach(function (el) { el.classList.add('is-visible'); });
       return;
     }
 
+    var timelineRaf = false;
     function updateProgress() {
       if (!col || !progress) return;
       var rect = col.getBoundingClientRect();
       var vh = window.innerHeight || document.documentElement.clientHeight;
       var triggerY = vh * 0.68;
       var passed = triggerY - rect.top;
-      var pct = Math.max(0, Math.min(100, (passed / Math.max(rect.height, 1)) * 100));
-      progress.style.height = pct.toFixed(1) + '%';
+      var ratio = Math.max(0, Math.min(1, passed / Math.max(rect.height, 1)));
+      progress.style.transform = 'scaleY(' + ratio.toFixed(4) + ')';
 
       items.forEach(function (item) {
         var iRect = item.getBoundingClientRect();
@@ -1623,12 +1700,21 @@
       });
     }
 
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress, { passive: true });
+    function scheduleProgress() {
+      if (timelineRaf) return;
+      timelineRaf = true;
+      requestAnimationFrame(function () {
+        updateProgress();
+        timelineRaf = false;
+      });
+    }
+
+    window.addEventListener('scroll', scheduleProgress, { passive: true });
+    window.addEventListener('resize', scheduleProgress, { passive: true });
     updateProgress();
   }
 
-  // Smooth scroll handler safe inside Google Apps Script iframe sandbox
+  // Cross-browser smooth anchor scroll (macOS Safari/Chrome inertial-safe)
   function initSmoothScroll() {
     document.addEventListener('click', function (e) {
       var link = e.target.closest ? e.target.closest('a[href^="#"]') : null;
@@ -1639,10 +1725,11 @@
       if (!target) return;
 
       e.preventDefault();
-      target.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        block: 'start'
-      });
+      if (href === '#hero') {
+        smoothScrollToY(0);
+      } else {
+        smoothScrollToElement(target);
+      }
 
       try {
         history.replaceState(null, '', href);
@@ -1817,8 +1904,17 @@
       io.observe(el);
     });
   }
+  var scanRaf = false;
+  function scheduleScan() {
+    if (scanRaf) return;
+    scanRaf = true;
+    requestAnimationFrame(function () {
+      scan();
+      scanRaf = false;
+    });
+  }
   scan();
-  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(scheduleScan).observe(document.body, { childList: true, subtree: true });
 })();
 
 /* Asset Protection: deter right-click, drag, copy, save/print/DevTools shortcuts, and revoke blob URLs over HTTP(S) */

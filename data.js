@@ -1691,46 +1691,18 @@ window.PORTFOLIO_SAMPLE_DATA = {
  ],
  "testimonials": [],
  "marqueeWorks": [
-  {
-   "workId": "W01",
-   "image": "assets/selected-works/Social Media/1. Kebab Turki Baba Rafi/1.jpg",
-   "alt": "Kebab Turki Baba Rafi"
-  },
-  {
-   "workId": "W02",
-   "image": "assets/selected-works/Social Media/2. Diskonin/1.jpg",
-   "alt": "Diskonin"
-  },
-  {
-   "workId": "W03",
-   "image": "assets/selected-works/Social Media/3. MISUPER Kitchen/1.jpg",
-   "alt": "MISUPER Kitchen"
-  },
-  {
-   "workId": "W04",
-   "image": "assets/selected-works/Social Media/4. Super Koffee/1.jpg",
-   "alt": "Super Koffee"
-  },
-  {
-   "workId": "W08",
-   "image": "assets/selected-works/Social Media/8. Virtuacademy/Virtucademy 1.jpg",
-   "alt": "Virtuacademy"
-  },
-  {
-   "workId": "W05",
-   "image": "assets/selected-works/Social Media/5. Naura Klinik/Naura Klinik (1).jpg",
-   "alt": "Naura Klinik"
-  },
-  {
-   "workId": "W01",
-   "image": "assets/selected-works/Social Media/1. Kebab Turki Baba Rafi/2.png",
-   "alt": "Kebab Turki Baba Rafi"
-  },
-  {
-   "workId": "W02",
-   "image": "assets/selected-works/Social Media/2. Diskonin/2.jpg",
-   "alt": "Diskonin"
-  }
+  { "workId": "W01", "image": "assets/marquee/1.jpg", "alt": "Featured artwork 1" },
+  { "workId": "W01", "image": "assets/marquee/2.jpg", "alt": "Featured artwork 2" },
+  { "workId": "W01", "image": "assets/marquee/3.jpg", "alt": "Featured artwork 3" },
+  { "workId": "W01", "image": "assets/marquee/4.png", "alt": "Featured artwork 4" },
+  { "workId": "W01", "image": "assets/marquee/5.jpg", "alt": "Featured artwork 5" },
+  { "workId": "W01", "image": "assets/marquee/6.jpg", "alt": "Featured artwork 6" },
+  { "workId": "W01", "image": "assets/marquee/7.jpg", "alt": "Featured artwork 7" },
+  { "workId": "W01", "image": "assets/marquee/8.jpg", "alt": "Featured artwork 8" },
+  { "workId": "W01", "image": "assets/marquee/9.jpg", "alt": "Featured artwork 9" },
+  { "workId": "W01", "image": "assets/marquee/10.jpg", "alt": "Featured artwork 10" },
+  { "workId": "W01", "image": "assets/marquee/11.jpg", "alt": "Featured artwork 11" },
+  { "workId": "W01", "image": "assets/marquee/12.jpg", "alt": "Featured artwork 12" }
  ],
  "about": {
   "heading": "A glimpse into my creative journey.",
